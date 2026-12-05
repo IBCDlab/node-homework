@@ -110,6 +110,12 @@ exports.index = async (req, res) => {
     where: whereClause,
   });
 
+  if (totalTasks === 0) {
+    return res.status(404).json({
+      message: "No tasks found",
+    });
+  }
+
   const pagination = {
     page: page,
     limit: limit,
@@ -155,7 +161,7 @@ exports.show = async (req, res, next) => {
     });
 
     if (!task) {
-      return res.Status(404).json({
+      return res.status(404).json({
         message: "The task was not found",
       });
     }
