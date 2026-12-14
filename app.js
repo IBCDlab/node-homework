@@ -29,8 +29,7 @@ app.use(
 );
 app.use(helmet());
 app.use(cookieParser());
-app.use(express.json());
-app.use(xss());
+app.use(express.json({ limit: "1mb" }));
 app.use("/api", timeRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/tasks", jwtMiddleware, taskRouter);
