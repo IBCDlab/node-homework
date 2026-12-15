@@ -1,1 +1,105 @@
-https://ina-node-homework.onrender.com
+1. https://ina-node-homework.onrender.com
+
+
+2. Additional Feature: Complete All Tasks
+
+I added a simple and useful feature to my application. Now a user can mark all incomplete tasks as completed with one request.
+
+I used Prisma's updateMany() method for this feature.
+
+Only incomplete tasks of the current user are updated. Tasks of other users stays unchanged.
+
+
+3. REST API Details
+
+Method: PATCH
+Path: /api/tasks/complete-all
+
+Full URL:
+https://ina-node-homework.onrender.com/api/tasks/complete-all
+
+Authentication: JWT cookie
+Required header: X-CSRF-TOKEN
+
+Query parameters: None
+Request body: None
+
+
+4. How to Test
+
+Step 1. Log in
+
+Log in with a test user using:
+POST /api/users/logon
+
+Save the CSRF token from the response. Make sure Postman stores the JWT cookie.
+
+Step 2. Create tasks
+
+Create several completed and incomplete tasks using:
+POST /api/tasks
+
+Example request body:
+{
+  "title": "Learn Node.js",
+  "isCompleted": false,
+  "priority": "medium"
+}
+
+Include the X-CSRF-TOKEN header.
+
+Step 3. Check tasks before updating
+
+Send the following request to check the current status of your tasks:
+GET /api/tasks?limit=100
+
+Step 4. Complete all tasks
+
+Send the following request:
+PATCH /api/tasks/complete-all
+
+
+Include the X-CSRF-TOKEN header with your current CSRF token.
+
+Leave the request body empty.
+
+Step 5. Check the response
+
+You should receive HTTP status 200 OK and the number of updated tasks.
+
+Example response:
+{
+  "message": "Tasks completed successfully",
+  "tasksUpdated": 3
+}
+
+The number depends on how many incomplete tasks you have.
+
+Step 6. Verify the changes
+
+Send GET /api/tasks?limit=100 again.
+
+All your tasks should now have isCompleted set to true. Check additional pages if needed.
+
+Step 7. Repeat the request
+
+Send the PATCH request again. If there are no incomplete tasks, tasksUpdated should be 0.
+
+
+5. Security Testing
+
+Send the PATCH request without a CSRF token.
+Expected status: 401.
+
+Send the PATCH request without a JWT cookie.
+Expected status: 401.
+
+Create an incomplete task under a second user account. Log in as the first user and run the complete-all request. Log in as the second user again and check that their task is still incomplete.
+
+I tested these cases locally using Postman. I also run the existing automated tests with Jest.
+
+IMPLEMENTATION
+
+I added the completeAll function in controllers/taskController.js and a new PATCH route in routes/taskRoutes.js.
+
+No database schema changes, new packages or React frontend changes were needed.
