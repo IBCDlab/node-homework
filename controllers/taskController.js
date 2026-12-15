@@ -173,6 +173,7 @@ exports.show = async (req, res, next) => {
 };
 
 exports.update = async (req, res, next) => {
+
   if (!req.body) req.body = {};
 
   const { error, value: taskChange } = patchTaskSchema.validate(req.body);
@@ -296,6 +297,28 @@ exports.bulkCreate = async (req, res, next) => {
       message: "success!",
       tasksCreated: result.count,
       totalRequested: validTasks.length,
+    });
+  } catch (err) {
+    return next(err);
+  }
+};
+
+exports.completeAll = async (req, res, next) => {
+
+  try {
+    const result = await prisma.task.updateMany({
+      where: {
+        userId: req.user.id,
+        isCompleted: false,
+      },
+      data: {
+        isCompleted: true,
+      },
+    });
+
+    return res.status(200).json({
+      message: "Tasks completed successfully",
+      tasksUpdated: result.count,
     });
   } catch (err) {
     return next(err);
